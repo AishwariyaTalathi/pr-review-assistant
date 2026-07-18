@@ -1,0 +1,21 @@
+# Java / Maven
+target/
+*.class
+
+# Node
+node_modules/
+npm-debug.log*
+
+# React / Vite build output
+dist/
+build/
+
+# IDE / OS
+.vscode/
+.idea/
+*.iml
+.DS_Store
+
+# Env files
+.env
+.env.local
