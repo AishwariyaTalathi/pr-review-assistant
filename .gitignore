@@ -19,3 +19,7 @@ build/
 # Env files
 .env
 .env.local
+
+# Real personal transaction data — never commit
+*.csv
+data/
