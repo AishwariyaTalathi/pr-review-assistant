@@ -69,18 +69,26 @@ Legend: 🟢 you already have solid experience here (light touch, refine into a 
 
 ---
 
-## Phase 3 — React frontend 🟢 (light touch, deepen the architecture story)
-**Skills:** React
+## Phase 3 — React frontend 🟢 (light touch on React itself, 🔵 full depth on the rest)
+**Skills:** React, TypeScript, state management (Recoil/Zustand), HTML5/CSS3, Tailwind CSS, contract-first frontend workflow (mocking + codegen + contract testing)
 
-1. Reusable component library first: `Button`, `CategoryTag`, `TransactionRow`, `BudgetProgressBar` — clear props API, one styling convention
-2. Transaction entry form (manual add)
-3. Spending dashboard: transactions list, filter by category/date, budget progress bars
-4. Budget management view (set/edit monthly limits per category)
-5. Graceful handling of the OpenAPI error shape in the UI
+0. **Start UI work decoupled from the real backend, the way a frontend team would in practice:**
+   - Stand up a mock server directly from `docs/finance-api.yaml` (e.g. Prism: `npx @stoplight/prism mock docs/finance-api.yaml`) and point the dashboard at it instead of `localhost:8080` — build against the contract, not against whether the Spring API happens to be running/finished that day
+   - Generate a typed API client/interfaces from the same spec (e.g. `openapi-typescript`) instead of hand-writing `fetch` calls and guessing field names — the generated types come straight from the schemas hand-written in Phase 1
+   - Add a contract-test CI step that diffs the *live* springdoc-generated OpenAPI doc (from the running `api` service) against the checked-in `docs/finance-api.yaml`, and fails the build if they've drifted — this automates what Phase 1's "Swagger UI matches the hand-written spec" done-condition currently checks by hand
+1. Scaffold with the **TypeScript** Vite template (`--template react-ts`), not plain JS — type your props, API response shapes, and component state from the start (this pairs naturally with the generated client from step 0)
+2. Install and configure **Tailwind CSS** for styling — use it for every component instead of hand-written CSS
+3. Reusable component library first: `Button`, `CategoryTag`, `TransactionRow`, `BudgetProgressBar` — clear typed props API, styled with Tailwind utility classes
+4. Introduce a **state management library** once state needs to be shared across components (e.g. the current month's transactions/budgets used by both the dashboard and the budget view) — either **Recoil** or **Zustand** (more modern/common industry default). Worth trying Recoil first since it's explicitly named on the job posting this project is targeting, but know Zustand exists and be ready to explain the trade-off
+5. Transaction entry form (manual add) — typed form state
+6. Spending dashboard: transactions list, filter by category/date, budget progress bars — reading from shared state, not prop-drilled
+7. Budget management view (set/edit monthly limits per category)
+8. Graceful handling of the OpenAPI error shape in the UI (typed error responses)
+9. Swap the mock server for the real `api` service once endpoints are implemented, and confirm nothing needed to change on the UI side — that's the actual payoff of contract-first
 
-**Done when:** you can add a transaction, set a budget, and see live progress bars reflecting spend — all through the UI against the live Spring Boot API.
+**Done when:** you can add a transaction, set a budget, and see live progress bars reflecting spend — all through a typed, Tailwind-styled UI with shared state, against the live Spring Boot API. Bonus: you can point to a moment where the UI was built and demoed *before* the matching backend endpoint existed, using only the mock server.
 
-**Interview angle:** component composition and props API design, scaling a shared component library across teams.
+**Interview angle:** component composition and typed props API design, why/when to introduce a state library instead of prop-drilling or Context, Recoil vs. Zustand vs. Context trade-offs, utility-first CSS (Tailwind) vs. hand-written CSS or CSS-in-JS, how contract-first decouples frontend/backend timelines in a real org (mock servers, generated clients, contract testing in CI vs. manual spec/code drift checks).
 
 ---
 
@@ -149,8 +157,26 @@ Legend: 🟢 you already have solid experience here (light touch, refine into a 
 
 ---
 
+## Phase 8 — Containerization & cloud deployment 🔵
+**Skills:** Kubernetes, core AWS services
+
+1. Write a `Dockerfile` for each service: `api` (Spring Boot), `webhook-service`/CSV import (Node), `dashboard` (React, served via nginx), and the Phase 5 rules engine consumer
+2. Run all four together locally with Docker Compose first (you already have Kafka in Compose from Phase 5 — extend that same file)
+3. Write Kubernetes manifests for each service: `Deployment`, `Service`, and a `ConfigMap` for environment-specific config (API URLs, Kafka broker address)
+4. Run the full manifest set locally on **minikube** or **kind** (both free) — confirm all services come up, talk to each other, and the dashboard is reachable
+5. Deploy at least one real piece to AWS free-tier services:
+   - Host the built React app as a static site on **S3** (+ optionally CloudFront)
+   - Run the Spring Boot API on **ECS** (simpler than EKS for a first AWS deployment) or, if you want the full Kubernetes-on-AWS story, **EKS**
+   - If you want a real (non-in-memory) database, add **RDS** (free-tier Postgres) and migrate off the in-memory repo from Phase 1
+
+**Done when:** the full stack runs locally under Kubernetes (minikube/kind), and at least the frontend (and ideally the API) is reachable on real AWS infrastructure.
+
+**Interview angle:** why containerize each service independently, Deployment vs. Service vs. ConfigMap roles, the trade-off between ECS (simpler, AWS-native) and EKS (portable, more complex) for running containers, and how you'd talk about a real (even small-scale) AWS deployment rather than only local development.
+
+---
+
 ## Suggested build order
-Phase 0 → 1 → 2 → 3 → 4 → 5 → 6 → BDD (introduced once 1–5 exist, revisited after 6)
+Phase 0 → 1 → 2 → 3 → 4 → 5 → 6 → BDD → 8 (introduced once 1–5 exist, revisited after 6)
 
 Get this core loop fully working end to end before adding anything below.
 
