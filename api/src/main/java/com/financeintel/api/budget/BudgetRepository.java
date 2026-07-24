@@ -40,7 +40,7 @@ public class BudgetRepository {
                 .filter(t -> t.category().equals(request.category()))
                 .filter(t -> YearMonth.from(t.date()).equals(thisMonth))
                 .map(t -> t.amount())
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+                .reduce(BigDecimal.ZERO, (a, b) -> a.add(b));
 
         double percentUsed = request.monthlyLimit().compareTo(BigDecimal.ZERO) == 0
                 ? 0.0

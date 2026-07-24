@@ -172,3 +172,15 @@ interview-ready explanations, organized by phase. Updated as we go; see
   *Example: `TransactionRepository.findById()` returns
   `Optional<Transaction>`, which the controller maps directly to a `404`
   when it's empty.*
+
+- **"Null type safety" IDE warning on unbound method references** — A
+  yellow squiggle Eclipse JDT (VS Code's Java language server) shows on
+  things like `.reduce(BigDecimal.ZERO, BigDecimal::add)`. `BigDecimal::add`
+  is an *unbound* method reference — Java desugars it so the first argument
+  becomes the implicit `this` receiver (`(a, b) -> a.add(b)`). Since nothing
+  guarantees `a` is non-null (no `@NonNull` annotations anywhere), Eclipse's
+  null analysis flags it defensively.
+  *Not a real bug here* — confirmed by `mvn compile` producing zero
+  warnings; this is purely an IDE-level opinion the actual compiler doesn't
+  share. Safe to ignore when you can trace that the stream never actually
+  produces `null` (as with our `spentSoFar` calculation).
